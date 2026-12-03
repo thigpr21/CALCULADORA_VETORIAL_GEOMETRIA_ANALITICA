@@ -69,7 +69,6 @@ double modulo(double *vetorP) {
     return sqrt(produtoEscalar(vetorP, vetorP));
 }
 
-/* angulo em graus entre dois vetores (-1 se algum for nulo) */
 double anguloGraus(double *vetorP1, double *vetorP2) {
     double n1 = modulo(vetorP1);
     double n2 = modulo(vetorP2);
@@ -87,7 +86,7 @@ double anguloGraus(double *vetorP1, double *vetorP2) {
     return acos(cosseno) * 180.0 / PI;
 }
 
-/* aplicacao na computacao: iluminacao de um triangulo (computacao grafica) */
+//iluminacao de um triangulo (computacao grafica)
 void aplicacaoComputacao(void) {
     double a[3], b[3], c[3], luz[3];
     double ab[3], ac[3], normal[3];
@@ -110,19 +109,25 @@ void aplicacaoComputacao(void) {
     listarVetor(ab, 3);
     printf("AC = C - A = ");
     listarVetor(ac, 3);
-    printf("Normal N = AB x AC = ");
+    printf("Normal: N = AB x AC = ");
     listarVetor(normal, 3);
-    printf("Area do triangulo = |N| / 2 = %.2f\n", modulo(normal) / 2);
+    printf("\n------------------------------------");
+    printf("\nArea do triangulo = |N| / 2 = %.2f\n", modulo(normal) / 2);
 
     if (modulo(normal) == 0 || modulo(luz) == 0) {
-        printf("Triangulo degenerado ou luz nula.\n");
+        printf("O triangulo eh degenerado ou tem luz nula.\n");
     } else {
-        brilho = produtoEscalar(normal, luz) / (modulo(normal) * modulo(luz));
+        brilho = produtoEscalar(normal, luz) / (modulo(normal) * modulo(luz)); //formula do angulo entre dois vetores
+        printf("\nN . L = %.2f | |N| = %.2f | |L| = %.2f\n", produtoEscalar(normal, luz), modulo(normal), modulo(luz));
+        printf("\ncos(theta) = N.L / (|N||L|) = %.2f\n", brilho);
+
         if (brilho < 0) {
+            printf("\nA luz esta por tras do triangulo, entao brilho = 0\n");
             brilho = 0;
         }
-        printf("Brilho = max(0, N.L / (|N||L|)) = %.2f (0 = escuro, 1 = claro)\n", brilho);
-        printf("Tom de cinza (0 a 255) = %d\n", (int) (brilho * 255));
+        printf("------------------------------------");
+        printf("\nBrilho (0 = escuro, 1 = claro) = %.2f\n", brilho);
+        printf("\nTom de cinza (0 a 255) = %d\n", (int) (brilho * 255));
     }
 }
 
@@ -132,27 +137,27 @@ int main()
     int espaco = 0;
     int cadU = 0, cadV = 0, cadW = 0;
     int quantidade;
-    double u[3], v[3], w[3], resultado[3], temp1[3], temp2[3];
-    double escalar, valor, ang;
+    double u[3], v[3], w[3], resultado[3], temp1[3];
+    double escalar, valorProd, ang;
     double p1[3], p2[3];
 
     while (opcao != 0) {
-        printf("\n=== CALCULADORA VETORIAL ===\n"
-               "1  - Escolher o espaco (R2 ou R3)\n"
-               "2  - Cadastrar vetores (u, v, w)\n"
-               "3  - Adicao: u + v\n"
-               "4  - Multiplicacao de u por escalar\n"
-               "5  - Produto escalar e Angulo entre u e v\n"
-               "6  - Produto vetorial: u x v\n"
-               "7  - Produto misto: [u, v, w]\n"
-               "8  - Vetor unitario de u e teste de vetor nulo\n"
-               "9  - Vetor Deslocamento\n"
-               "10 - Aplicacao na computacao\n"
+        printf("\n---- CALCULADORA VETORIAL ---\n"
+               "1  - Escolher o espaco (R2 ou R3);\n"
+               "2  - Cadastrar vetores (u, v, w);\n"
+               "3  - Adicao: u + v;\n"
+               "4  - Multiplicacao de u por escalar;\n"
+               "5  - Produto escalar e Angulo entre u e v;\n"
+               "6  - Produto vetorial: u x v;\n"
+               "7  - Produto misto: [u, v, w];\n"
+               "8  - Versor de u e teste de vetor nulo;\n"
+               "9  - Vetor Deslocamento;\n"
+               "10 - Aplicacao na computacao;\n"
                "0  - Sair\n"
                "opcao --> ");
         scanf("%d", &opcao);
 
-        if (opcao >= 2 && opcao <= 11 && espaco == 0) {
+        if (opcao >= 2 && opcao <= 9 && espaco == 0) {
             printf("\nEscolha primeiro o espaco (opcao 1).\n");
             continue;
         }
@@ -193,69 +198,59 @@ int main()
                 printf("\nVetores cadastrados:\n");
                 printf("u = ");
                 listarVetor(u, espaco);
-                if (cadV) {
+                if (cadV == 1) {
                     printf("v = ");
                     listarVetor(v, espaco);
                 }
-                if (cadW) {
+                if (cadW == 1) {
                     printf("w = ");
                     listarVetor(w, espaco);
                 }
             break;
 
             case 3:
-                if (!cadU || !cadV) {
+                if (cadU == 0 || cadV == 0) {
                     printf("\nCadastre u e v antes.\n");
                 } else {
                     somarVetores(u, v, resultado);
-                    printf("\nu + v = ");
-                    for (int i = 0; i < espaco; i++) {
-                        printf("%.2f + %.2f", u[i], v[i]);
-                        if (i < espaco - 1) printf(", ");
-                    }
-                    printf(" = ");
+                    printf ("Vetor da Soma: ");
                     listarVetor(resultado, espaco);
-                    printf("Geometria: regra do paralelogramo - u + v e a diagonal\n"
-                           "do paralelogramo formado por u e v.\n");
                 }
             break;
 
             case 4:
-                if (!cadU) {
+                if (cadU == 0) {
                     printf("\nCadastre u antes.\n");
                 } else {
                     printf("Insira o valor do escalar: ");
                     scanf("%lf", &escalar);
                     multiplicarPorEscalar(u, escalar, resultado);
-                    printf("\n%.2f * u = ", escalar);
+                    printf("\nResultado: %.2f * u = ", escalar);
                     listarVetor(resultado, espaco);
-                    printf("|%.2f * u| = %.2f\n", escalar, modulo(resultado));
+                    printf("Modulo: |%.2f * u| = %.2f\n", escalar, modulo(resultado));
                 }
             break;
 
             case 5:
-                if (!cadU || !cadV) {
+                if (cadU == 0 || cadV == 0) {
                     printf("\nCadastre u e v antes.\n");
                 } else {
-                    valor = produtoEscalar(u, v);
-                    printf("\nu . v = ");
-                    for (int i = 0; i < espaco; i++) {
-                        printf("(%.2f * %.2f)", u[i], v[i]);
-                        if (i < espaco - 1) printf(" + ");
-                    }
-                    printf(" = %.2f\n", valor);
-
+                    valorProd = produtoEscalar(u, v);
+                    printf("\nCalculo com o escalar:");
+                    printf("\nu . v = %.2f\n", valorProd);
+                    printf ("\n---------\n");
+                    printf("\nCalculo do angulo entre 'u' e 'v':");
                     ang = anguloGraus(u, v);
                     if (ang < 0) {
                         printf("Angulo indefinido (vetor nulo).\n");
                     } else {
-                        printf("cos(theta) = u.v / (|u||v|) -> theta = %.2f graus\n", ang);
+                        printf("\ncos(theta) = u.v / (|u||v|)\ntheta = %.2f graus\n", ang);
                     }
                 }
             break;
 
             case 6:
-                if (!cadU || !cadV) {
+                if (cadU == 0 || cadV == 0) {
                     printf("\nCadastre u e v antes.\n");
                 } else {
                     produtoVetorial(u, v, resultado);
@@ -264,20 +259,19 @@ int main()
                     printf("          | %7.2f  %7.2f  %7.2f |\n", v[0], v[1], v[2]);
                     printf("\nu x v = (%.2f - %.2f) i - (%.2f - %.2f) j + (%.2f - %.2f) k\n",
                            u[1] * v[2], v[1] * u[2], u[0] * v[2], v[0] * u[2], u[0] * v[1], v[0] * u[1]);
-                    printf("u x v = ");
+                    printf("Resultado: u x v = ");
                     listarVetor(resultado, 3);
-                    printf("Geometria: u x v sera perpendicular a u e a v.\n");
-                    printf("|u x v| = %.2f = area do paralelogramo formado por u e v.\n", modulo(resultado));
+                    printf("Modulo: |u x v| = %.2f (area do paralelogramo formado por u e v)\n", modulo(resultado));
                 }
             break;
 
             case 7:
                 if (espaco != 3) {
                     printf("\nO produto misto so esta definido em R3.\n");
-                } else if (!cadU || !cadV || !cadW) {
+                } else if (cadU == 0 || cadV == 0 || cadW == 0) {
                     printf("\nCadastre u, v e w antes.\n");
                 } else {
-                    valor = produtoMisto(u, v, w);
+                    valorProd = produtoMisto(u, v, w);
                     printf("\n            |    x        y        z   |\n");
                     printf("[u,v,w] =   | %7.2f  %7.2f  %7.2f |\n", u[0], u[1], u[2]);
                     printf("            | %7.2f  %7.2f  %7.2f |\n", v[0], v[1], v[2]);
@@ -286,25 +280,24 @@ int main()
                            u[0], v[1] * w[2], w[1] * v[2],
                            u[1], v[0] * w[2], w[0] * v[2],
                            u[2], v[0] * w[1], w[0] * v[1]);
-                    printf("[u,v,w] = %.2f\n", valor);
-                    printf("Geometria: |[u, v, w]| = %.2f = volume do paralelepipedo.\n", fabs(valor));
-                    if (valor == 0) {
+                    printf("Resultado: [u,v,w] = %.2f\n", valorProd);
+                    printf("Volume do paralelepipedo: |[u, v, w]| = %.2f\n", fabs(valorProd));
+                    if (valorProd == 0) {
                         printf("Resultado nulo: u, v e w sao coplanares.\n");
                     }
                 }
             break;
 
             case 8:
-                if (!cadU) {
-                    printf("\nCadastre u antes.\n");
+                if (cadU == 0) {
+                    printf("\nCadastre u primeiro.\n");
                 } else if (modulo(u) == 0) {
-                    printf("\nu e o vetor nulo (nao tem vetor unitario).\n");
+                    printf("\n'u' eh o vetor nulo (nao tem versor).\n");
                 } else {
                     multiplicarPorEscalar(u, 1 / modulo(u), resultado);
                     printf("\n|u| = %.2f\n", modulo(u));
-                    printf("Vetor unitario u/|u| = ");
+                    printf("Versor de 'u': u/|u| = ");
                     listarVetor(resultado, espaco);
-                    printf("Conferindo: |u/|u|| = %.2f\n", modulo(resultado));
                 }
             break;
 
