@@ -49,15 +49,15 @@ double produtoEscalar(double *vetorP1, double *vetorP2) {
 }
 
 void produtoVetorial(double *vetorP1, double *vetorP2, double *resultadoP) {
-    /* u = (x1, y1, z1)  v = (x2, y2, z2) */
-    /* i: (y1*z2 - y2*z1)   j: -(x1*z2 - x2*z1)   k: (x1*y2 - x2*y1) */
+    // u = (x1, y1, z1)  v = (x2, y2, z2)
+    // i: (y1*z2 - y2*z1)   j: -(x1*z2 - x2*z1)   k: (x1*y2 - x2*y1)
     *(resultadoP + 0) = *(vetorP1 + 1) * *(vetorP2 + 2) - *(vetorP2 + 1) * *(vetorP1 + 2);
     *(resultadoP + 1) = 0 - (*(vetorP1 + 0) * *(vetorP2 + 2) - *(vetorP2 + 0) * *(vetorP1 + 2));
     *(resultadoP + 2) = *(vetorP1 + 0) * *(vetorP2 + 1) - *(vetorP2 + 0) * *(vetorP1 + 1);
 }
 
 double produtoMisto(double *vetorP1, double *vetorP2, double *vetorP3) {
-    /* determinante com linhas u, v, w, expandido pela 1a linha */
+    // determinante com linhas u, v, w, expandido pela 1a linha
     double parte1 = *(vetorP2 + 1) * *(vetorP3 + 2) - *(vetorP3 + 1) * *(vetorP2 + 2);
     double parte2 = *(vetorP2 + 0) * *(vetorP3 + 2) - *(vetorP3 + 0) * *(vetorP2 + 2);
     double parte3 = *(vetorP2 + 0) * *(vetorP3 + 1) - *(vetorP3 + 0) * *(vetorP2 + 1);
